@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:18 # match the major version Fly Managed Postgres runs (checked in Stage 4)
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app # local-only container, never reachable outside this machine
+      POSTGRES_DB: app
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql # Postgres 18 images keep data under a versioned subfolder here
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # The production image, run locally: docker compose --profile app up --build
+  app:
+    profiles: [app]
+    build: .
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+      BETTER_AUTH_URL: http://localhost:3001
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set it in .env}
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

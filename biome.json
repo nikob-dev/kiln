@@ -1,0 +1,8 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": {
+		"includes": ["**", "!src/routeTree.gen.ts", "!drizzle"]
+	},
+	"assist": { "actions": { "source": { "organizeImports": "on" } } }
+}

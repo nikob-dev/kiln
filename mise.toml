@@ -1,0 +1,30 @@
+[tools]
+bun = "latest"
+
+[settings]
+lockfile = true
+
+[env]
+_.file = ".env"
+
+[tasks.dev]
+run = "bun run dev"
+
+[tasks.db]
+run = "docker compose up -d --wait db"
+
+[tasks.generate]
+description = "Write a migration from changes in src/server/schema.ts"
+run = "bunx --bun drizzle-kit generate"
+
+[tasks.migrate]
+run = "bunx --bun drizzle-kit migrate"
+
+[tasks.check]
+description = "Done means this passes"
+run = [
+  "bunx --bun tsc --noEmit",
+  "bunx --bun biome check .",
+  "bun test",
+  "bunx --bun playwright test",
+]
