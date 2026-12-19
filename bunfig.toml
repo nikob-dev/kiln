@@ -1,3 +1,4 @@
 [test]
 # Unit tests live next to the code in src/. Playwright specs live in e2e/ and run under Playwright only.
 root = "src"
+preload = ["./src/test-setup.ts"]
