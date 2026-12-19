@@ -1,0 +1,38 @@
+name: Backup
+
+on:
+  schedule:
+    - cron: "0 7 * * 0" # Sundays 07:00 UTC; matches SCHEDULE in src/jobs/backup.ts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The token here can run exactly one command on kiln-prod and read nothing else.
+    environment: backup
+    steps:
+      - uses: jdx/mise-action@v5
+        with:
+          install: false
+      - name: Run the backup job on the prod machine
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          fly() { mise x flyctl@latest -- flyctl "$@"; }
+          machine=$(fly machine list -a kiln-prod --json | jq -r '[.[] | select(.state == "started")][0].id // empty')
+          if [ -z "$machine" ]; then echo "no started kiln-prod machine" >&2; exit 1; fi
+          # fly machine exec exits 0 even when the command fails; --json carries the real
+          # exit code. The field is omitted when it is 0 (omitempty), hence "// 0".
+          result=$(fly machine exec "$machine" "bun /app/jobs/backup.js" -a kiln-prod --json --timeout 900)
+          echo "$result" | jq -r '.stdout // empty, .stderr // empty'
+          code=$(echo "$result" | jq -r '.exit_code // 0')
+          if [ "$code" != "0" ]; then echo "backup failed with exit code $code" >&2; exit 1; fi
