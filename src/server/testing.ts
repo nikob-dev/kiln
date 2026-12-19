@@ -1,0 +1,31 @@
+import { api } from "./api";
+import { env } from "./env";
+
+// Helpers for *.test.ts files. Not a test file itself, so bun test skips it.
+export const origin = env.BETTER_AUTH_URL;
+export const testPassword = "correct-horse-battery";
+
+// Unique per run, so suites can repeat against the same database.
+export function uniqueEmail(): string {
+	return `test-${crypto.randomUUID()}@example.com`;
+}
+
+export interface SignedUp {
+	email: string;
+	cookie: string;
+	response: Response;
+}
+
+export async function signUp(email = uniqueEmail()): Promise<SignedUp> {
+	const response = await api.request("/api/auth/sign-up/email", {
+		method: "POST",
+		headers: { "content-type": "application/json", origin },
+		body: JSON.stringify({ name: "Test User", email, password: testPassword }),
+	});
+	// Keep only name=value from each Set-Cookie, the way a browser would send them back.
+	const cookie = response.headers
+		.getSetCookie()
+		.map((setCookie) => setCookie.split(";")[0])
+		.join("; ");
+	return { email, cookie, response };
+}

@@ -56,6 +56,7 @@ function Nav() {
 			<Link to="/">Home</Link>
 			{session ? (
 				<>
+					<Link to="/notes">Notes</Link>
 					<span data-testid="signed-in-as">{session.user.email}</span>
 					<button type="button" onClick={signOut} disabled={!hydrated}>
 						Sign out

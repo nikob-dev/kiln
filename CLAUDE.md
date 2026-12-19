@@ -12,9 +12,10 @@ Runtime and package manager: Bun, pinned through `mise.toml` / `mise.lock`.
 ## Layout
 
 - `src/routes/`: pages (TanStack file routes). `src/routes/api/$.ts` hands every `/api/*` request to Hono.
-- `src/server/api.ts`: the Hono app. `auth.ts`: better-auth. `db.ts`: Drizzle client. `env.ts`: env validation.
+- `src/server/api.ts`: the Hono app. `notes.ts`: note queries. `auth.ts`: better-auth. `db.ts`: Drizzle client. `env.ts`: env validation.
 - `src/server/schema.ts`: all tables. `auth-schema.ts` is generated: `bunx auth generate --config src/server/auth.ts --output src/server/auth-schema.ts --adapter drizzle --dialect postgresql`.
 - `drizzle/`: generated SQL migrations. Never edit an applied migration; add a new one.
+- Pages and `src/lib/` may import from `src/server/` only server functions (`createServerFn`), which the compiler strips. Any other import ships server code to the browser (symptom: `Buffer is not defined` after client-side navigation). Code both sides need goes in `src/lib/` with no server imports.
 
 ## Commands
 

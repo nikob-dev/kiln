@@ -8,6 +8,13 @@
       "when": 1797711006423,
       "tag": "0000_simple_naoko",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797711376289,
+      "tag": "0001_hard_archangel",
+      "breakpoints": true
     }
   ]
 }
