@@ -1,7 +1,12 @@
+import { timingSafeEqual } from "node:crypto";
+import * as Sentry from "@sentry/tanstackstart-react";
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { noteInput } from "#/lib/note-input";
 import { auth } from "./auth";
 import { sql } from "./db";
+import { env } from "./env";
+import { log } from "./log";
 import { createNote, listNotes } from "./notes";
 
 type SessionUser = typeof auth.$Infer.Session.user;
@@ -13,12 +18,58 @@ interface SignedInEnv {
 // Every /api/* request lands here (see src/routes/api/$.ts). Pages stay in TanStack Start.
 export const api = new Hono().basePath("/api");
 
+api.use(async (c, next) => {
+	const started = performance.now();
+	await next();
+	log("info", "request", {
+		method: c.req.method,
+		path: c.req.path,
+		status: c.res.status,
+		ms: Math.round(performance.now() - started),
+	});
+});
+
+// Hono catches handler errors itself, so this is where they reach Sentry.
+api.onError((error, c) => {
+	if (error instanceof HTTPException) return error.getResponse();
+	Sentry.captureException(error);
+	log("error", "request.error", {
+		method: c.req.method,
+		path: c.req.path,
+		message: error.message,
+	});
+	return c.json({ error: "Internal server error" }, 500);
+});
+
+// Liveness: the process answers. No DB query, so frequent checks (Fly, Sentry uptime)
+// never keep a scale-to-zero database awake.
+api.get("/live", (c) => c.json({ status: "ok" }));
+
+// Readiness: the database answers too. For CI and manual checks, not for frequent pings.
 api.get("/health", async (c) => {
 	await sql`SELECT 1`;
 	return c.json({ status: "ok" });
 });
 
 api.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
+
+function tokenMatches(
+	given: string | undefined,
+	expected: string | undefined,
+): boolean {
+	if (!given || !expected || given.length !== expected.length) return false;
+	return timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+}
+
+// Throws on purpose, to prove error tracking end to end. Invisible (404) without the token.
+api.get("/debug/error", (c) => {
+	if (!tokenMatches(c.req.header("x-debug-token"), env.DEBUG_TOKEN)) {
+		return c.notFound();
+	}
+	throw new Error(
+		`Deliberate test error from /api/debug/error (${env.APP_ENV})`,
+	);
+});
 
 const notes = new Hono<SignedInEnv>();
 
