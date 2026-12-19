@@ -16,12 +16,12 @@ mise run dev          # http://localhost:3000
 
 ## API
 
-| Route | Auth | What it does |
-|---|---|---|
-| `GET /api/health` | none | `{"status":"ok"}` once the database answers |
-| `/api/auth/*` | none | better-auth: sign-up, sign-in, sign-out, session |
-| `GET /api/notes` | session | your 50 newest notes |
-| `POST /api/notes` | session | `{"body": "..."}`, 1 to 2000 characters |
+| Route             | Auth    | What it does                                     |
+| ----------------- | ------- | ------------------------------------------------ |
+| `GET /api/health` | none    | `{"status":"ok"}` once the database answers      |
+| `/api/auth/*`     | none    | better-auth: sign-up, sign-in, sign-out, session |
+| `GET /api/notes`  | session | your 50 newest notes                             |
+| `POST /api/notes` | session | `{"body": "..."}`, 1 to 2000 characters          |
 
 ## Test it
 
