@@ -23,7 +23,10 @@ function Home() {
 				<p className="mono kicker">{site.location}</p>
 				<h1>{site.name}</h1>
 				<p className="tagline">{site.tagline}</p>
-				<Pipeline />
+				<figure className="figure">
+					<Pipeline />
+					<figcaption className="mono">Fig. 1: how I work</figcaption>
+				</figure>
 			</header>
 
 			<section aria-labelledby="about">
@@ -106,18 +109,21 @@ function Pipeline() {
 			{sources.map((source) => (
 				<g key={source.label}>
 					<rect className="box" x="8" y={source.y} width="120" height="44" />
-					<text className="box-label" x="68" y={source.y + 27}>
+					<text className="box-label" x="68" y={source.y + 28}>
 						{source.label}
 					</text>
 				</g>
 			))}
 			<rect className="box" x="300" y="90" width="140" height="60" />
-			<text className="box-label" x="370" y="125">
+			<text className="box-label" x="370" y="126">
 				transform
 			</text>
 			<rect className="box box-out" x="560" y="84" width="152" height="72" />
-			<text className="box-label" x="636" y="125">
-				shipped systems
+			<text className="box-label" x="636" y="116">
+				<tspan x="636">shipped</tspan>
+				<tspan x="636" dy="20">
+					systems
+				</tspan>
 			</text>
 		</svg>
 	);

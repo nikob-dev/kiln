@@ -7,11 +7,11 @@ export function SiteLinks({ label }: { label: string }) {
 			{site.links.map((link) => (
 				<li key={link.label}>
 					{isPendingLink(link) ? (
-						<span className="pending">
+						<span className="site-link site-link-pending">
 							{link.label} <span className="mono">(coming soon)</span>
 						</span>
 					) : (
-						<a href={link.href} rel="me">
+						<a className="site-link site-link-live" href={link.href} rel="me">
 							{link.label}
 						</a>
 					)}

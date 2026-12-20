@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { MAX_NOTE_LENGTH } from "#/lib/note-input";
+import { site } from "#/lib/site";
 import { getMyNotes } from "#/server/note-fns";
 
 export const Route = createFileRoute("/notes")({
@@ -13,6 +14,12 @@ export const Route = createFileRoute("/notes")({
 		if (!context.session) throw redirect({ to: "/sign-in" });
 	},
 	loader: () => getMyNotes(),
+	head: () => ({
+		meta: [
+			{ title: `Notes · ${site.name}` },
+			{ name: "description", content: "Your private notes." },
+		],
+	}),
 	component: Notes,
 });
 
@@ -93,16 +100,20 @@ function Notes() {
 			{notes.length === 0 ? (
 				<p>No notes yet.</p>
 			) : (
-				<ul aria-label="Your notes">
+				<ul className="notes-list" aria-label="Your notes">
 					{notes.map((note) => (
 						<li key={note.id}>
-							<p>{note.body}</p>
+							<p className="note-body">{note.body}</p>
 							<time dateTime={note.createdAt.toISOString()}>
 								{formatTime(note.createdAt)}
+								{note.publishedAt && (
+									<span className="published">published</span>
+								)}
 							</time>
 							{isOwner && (
 								<button
 									type="button"
+									className="secondary"
 									disabled={!hydrated || pending}
 									onClick={() => togglePublished(note.id, !note.publishedAt)}
 								>

@@ -1,81 +1,529 @@
+/* Paper: off-white stock, near-black ink, 2px rules, square corners, one orange.
+   Fonts are self-hosted from npm (@fontsource), never a CDN. */
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+:root {
+	--paper: #f3efe6;
+	--paper-bright: #fbf9f4;
+	--ink: #141414;
+	--muted: #4d4a45;
+	--accent: #ff5a1f;
+	--rule: 2px solid var(--ink);
+	--sans: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+	--mono: "JetBrains Mono", ui-monospace, monospace;
+	--gutter: clamp(1rem, 4vw, 2.5rem);
+	--measure: 46rem;
+	color-scheme: light;
+}
+
 * {
 	box-sizing: border-box;
+	border-radius: 0;
+}
+
+html {
+	background: var(--paper);
 }
 
 body {
 	margin: 0;
-	font-family: system-ui, sans-serif;
-	line-height: 1.5;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--sans);
+	font-size: 1.0625rem;
+	line-height: 1.55;
+	-webkit-font-smoothing: antialiased;
 }
 
-nav {
+.mono,
+time,
+code {
+	font-family: var(--mono);
+	font-size: 0.8125rem;
+	letter-spacing: 0.02em;
+}
+
+a {
+	color: inherit;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+}
+
+a:hover {
+	text-decoration-color: var(--accent);
+}
+
+/* One focus style everywhere: thick ink ring, offset so it never hides the border. */
+:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+	margin: 0 0 1rem;
+}
+
+h1 {
+	font-size: clamp(2.25rem, 7vw, 3.5rem);
+	font-weight: 700;
+}
+
+/* Header and nav */
+
+.site-header {
+	border-bottom: var(--rule);
+	background: var(--paper);
+}
+
+.site-header nav {
+	max-width: calc(var(--measure) + 2 * var(--gutter));
+	margin: 0 auto;
+	padding: 0.85rem var(--gutter);
 	display: flex;
-	gap: 1rem;
+	flex-wrap: wrap;
 	align-items: center;
-	padding: 0.75rem 1.5rem;
-	border-bottom: 1px solid #ddd;
+	gap: 0.5rem 1.25rem;
+	font-family: var(--mono);
+	font-size: 0.875rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.site-header a {
+	text-decoration: none;
+	padding: 0.15rem 0;
+	border-bottom: 2px solid transparent;
+}
+
+.site-header a:hover,
+.site-header a[data-status="active"] {
+	border-bottom-color: var(--accent);
+}
+
+.site-header .brand {
+	font-weight: 700;
+	margin-right: auto;
+}
+
+.site-header .brand[data-status="active"] {
+	border-bottom-color: transparent;
+}
+
+@media (max-width: 420px) {
+	.site-header nav {
+		gap: 0.5rem 0.85rem;
+		font-size: 0.75rem;
+		letter-spacing: 0.03em;
+	}
+}
+
+/* Looks like a nav link, behaves like a button. */
+.link-button {
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	padding: 0.15rem 0;
+	cursor: pointer;
+}
+
+.link-button:hover:not(:disabled) {
+	border-bottom-color: var(--accent);
+}
+
+/* Main column */
+
+main {
+	flex: 1;
+	width: 100%;
+	max-width: calc(var(--measure) + 2 * var(--gutter));
+	margin: 0 auto;
+	padding: clamp(2rem, 6vw, 4rem) var(--gutter);
+}
+
+main > section {
+	margin-top: clamp(3rem, 8vw, 5rem);
+	counter-increment: section;
+}
+
+main > section > h2 {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	padding-top: 0.75rem;
+	border-top: var(--rule);
+	font-size: 1.5rem;
+}
+
+main > section > h2::before {
+	content: "0" counter(section);
+	font-family: var(--mono);
+	font-size: 0.8125rem;
+	font-weight: 400;
+	letter-spacing: 0.04em;
 }
 
 main {
-	max-width: 40rem;
-	margin: 2rem auto;
-	padding: 0 1.5rem;
+	counter-reset: section;
 }
 
-form {
-	display: grid;
-	gap: 0.75rem;
+/* Hero */
+
+.hero h1 {
+	font-size: clamp(3rem, 13vw, 6.5rem);
+	line-height: 0.9;
+	letter-spacing: -0.045em;
+	margin: 0.5rem 0 1.25rem;
 }
 
-label {
-	display: grid;
-	gap: 0.25rem;
+.kicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	text-transform: uppercase;
 }
 
-input,
-textarea,
-button {
-	font: inherit;
-	padding: 0.4rem 0.6rem;
+.kicker::before {
+	content: "";
+	width: 0.7rem;
+	height: 0.7rem;
+	background: var(--accent);
+	border: var(--rule);
 }
 
-[role="alert"] {
-	color: #b00020;
+.tagline {
+	font-size: clamp(1.25rem, 3.5vw, 1.6rem);
+	line-height: 1.25;
+	max-width: 30ch;
+	margin: 0 0 2rem;
 }
 
-/* Pipeline hero: SMIL keeps moving under CSS, so swap in static dots for reduced motion. */
-.pipeline .dots-resting {
-	display: none;
+.figure {
+	margin: 0;
+	border: var(--rule);
+	background: var(--paper-bright);
 }
-@media (prefers-reduced-motion: reduce) {
-	.pipeline .dots-moving {
-		display: none;
-	}
-	.pipeline .dots-resting {
-		display: inline;
-	}
+
+.figure figcaption {
+	padding: 0.5rem 0.75rem;
+	border-top: var(--rule);
+	text-transform: uppercase;
 }
+
+/* Pipeline hero: SMIL keeps running regardless of CSS, so under reduced motion the
+   moving dots are swapped for resting ones. */
 .pipeline {
 	display: block;
 	width: 100%;
 	height: auto;
+	padding: 0.75rem;
 }
+
 .pipeline .box {
-	fill: #fff;
-	stroke: currentColor;
+	fill: var(--paper-bright);
+	stroke: var(--ink);
 	stroke-width: 2;
 }
+
+.pipeline .box-out {
+	fill: var(--accent);
+}
+
 .pipeline .wire {
 	fill: none;
-	stroke: currentColor;
+	stroke: var(--ink);
 	stroke-width: 2;
 }
+
 .pipeline .dot {
-	fill: currentColor;
+	fill: var(--ink);
 }
+
 .pipeline .box-label {
-	fill: currentColor;
-	font-family: ui-monospace, monospace;
-	font-size: 14px;
+	fill: var(--ink);
+	font-family: var(--mono);
+	font-size: 17px;
 	text-anchor: middle;
+}
+
+.pipeline .dots-resting {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pipeline .dots-moving {
+		display: none;
+	}
+
+	.pipeline .dots-resting {
+		display: inline;
+	}
+}
+
+/* Writing */
+
+.writing {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 1rem;
+}
+
+.writing li {
+	border: var(--rule);
+	background: var(--paper-bright);
+	padding: 1rem 1.25rem;
+}
+
+.writing time {
+	display: block;
+	margin-bottom: 0.4rem;
+	color: var(--muted);
+}
+
+.note-body {
+	margin: 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.empty {
+	color: var(--muted);
+}
+
+.more {
+	font-family: var(--mono);
+	font-size: 0.875rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+/* Links: hard blocks that lift onto an orange shadow on hover. */
+
+.site-links {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+	gap: 0.75rem;
+}
+
+.site-link {
+	display: block;
+	height: 100%;
+	padding: 0.75rem 1rem;
+	border: var(--rule);
+	font-weight: 600;
+}
+
+.site-link-live {
+	text-decoration: none;
+	background: var(--paper-bright);
+	transition:
+		transform 120ms ease,
+		box-shadow 120ms ease;
+}
+
+.site-link-live:hover {
+	transform: translate(-3px, -3px);
+	box-shadow: 3px 3px 0 var(--accent);
+}
+
+.site-link-pending {
+	border-style: dashed;
+	color: var(--muted);
+	font-weight: 400;
+}
+
+.site-link-pending .mono {
+	display: block;
+}
+
+/* Footer */
+
+.site-footer {
+	border-top: var(--rule);
+}
+
+.site-footer > div {
+	max-width: calc(var(--measure) + 2 * var(--gutter));
+	margin: 0 auto;
+	padding: 1.5rem var(--gutter) 2rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem 2rem;
+}
+
+.site-footer p {
+	margin: 0;
+}
+
+.site-footer .site-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.25rem;
+	font-family: var(--mono);
+	font-size: 0.8125rem;
+}
+
+.site-footer .site-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	font-weight: 400;
+}
+
+.site-footer .site-link-live {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+}
+
+.site-footer .site-link-live:hover {
+	transform: none;
+	box-shadow: none;
+}
+
+.site-footer .site-link-pending .mono {
+	display: inline;
+}
+
+.site-footer .sign-in {
+	font-family: var(--mono);
+	font-size: 0.75rem;
+	color: var(--muted);
+}
+
+/* Forms: auth and notes */
+
+form {
+	display: grid;
+	gap: 1rem;
+	max-width: 30rem;
+}
+
+label {
+	display: grid;
+	gap: 0.35rem;
+	font-family: var(--mono);
+	font-size: 0.8125rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+input,
+textarea {
+	font: inherit;
+	font-family: var(--sans);
+	font-size: 1rem;
+	text-transform: none;
+	letter-spacing: normal;
+	color: var(--ink);
+	background: var(--paper-bright);
+	border: var(--rule);
+	padding: 0.6rem 0.75rem;
+	width: 100%;
+}
+
+textarea {
+	resize: vertical;
+}
+
+button {
+	font: inherit;
+	font-family: var(--mono);
+	font-size: 0.875rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--paper);
+	background: var(--ink);
+	border: var(--rule);
+	padding: 0.65rem 1rem;
+	cursor: pointer;
+	justify-self: start;
+	transition:
+		transform 120ms ease,
+		box-shadow 120ms ease;
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+button:not(.link-button):hover:not(:disabled) {
+	transform: translate(-3px, -3px);
+	box-shadow: 3px 3px 0 var(--accent);
+}
+
+button.secondary {
+	color: var(--ink);
+	background: var(--paper-bright);
+	padding: 0.35rem 0.7rem;
+	font-size: 0.75rem;
+}
+
+[role="alert"] {
+	margin: 0;
+	padding: 0.6rem 0.75rem;
+	border: var(--rule);
+	border-left: 8px solid var(--accent);
+	background: var(--paper-bright);
+}
+
+/* Notes */
+
+.notes-list {
+	list-style: none;
+	margin: 2.5rem 0 0;
+	padding: 0;
+	border-top: var(--rule);
+}
+
+.notes-list li {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0.5rem 1rem;
+	align-items: start;
+	padding: 1rem 0;
+	border-bottom: var(--rule);
+}
+
+.notes-list .note-body {
+	grid-column: 1 / -1;
+}
+
+.notes-list time {
+	color: var(--muted);
+	align-self: center;
+}
+
+.notes-list .published {
+	color: var(--ink);
+	background: var(--accent);
+	padding: 0 0.3rem;
+	margin-left: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.site-link-live,
+	button {
+		transition: none;
+	}
 }
