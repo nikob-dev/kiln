@@ -31,4 +31,4 @@ run = [
 
 [tasks.deploy-staging]
 description = "Manual staging deploy from the Mac (CI normally does this on merge)"
-run = 'fly deploy -c fly.staging.toml --local-only --build-arg BUN_VERSION="$(mise current bun)"'
+run = 'fly deploy -c fly.staging.toml --local-only --ha=false --build-arg BUN_VERSION="$(mise current bun)"'
