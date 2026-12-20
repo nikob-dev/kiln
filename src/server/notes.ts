@@ -53,7 +53,9 @@ export async function listPublishedNotes(limit: number): Promise<Note[]> {
 		.select(noteColumns)
 		.from(note)
 		.innerJoin(user, eq(user.id, note.userId))
-		.where(and(eq(user.email, owner), isNotNull(note.publishedAt)))
+		.where(
+			and(eq(sql`lower(${user.email})`, owner), isNotNull(note.publishedAt)),
+		)
 		.orderBy(desc(note.publishedAt))
 		.limit(limit);
 }
