@@ -32,7 +32,9 @@ jobs:
           if [ -z "$machine" ]; then echo "no started kiln-prod machine" >&2; exit 1; fi
           # fly machine exec exits 0 even when the command fails; --json carries the real
           # exit code. The field is omitted when it is 0 (omitempty), hence "// 0".
-          result=$(fly machine exec "$machine" "bun /app/jobs/backup.js" -a kiln-prod --json --timeout 900)
+          # --timeout 600 is Fly's maximum for exec. A dump that outgrows it needs a
+          # dedicated backup machine (fly machine run) instead.
+          result=$(fly machine exec "$machine" "bun /app/jobs/backup.js" -a kiln-prod --json --timeout 600)
           echo "$result" | jq -r '.stdout // empty, .stderr // empty'
           code=$(echo "$result" | jq -r '.exit_code // 0')
           if [ "$code" != "0" ]; then echo "backup failed with exit code $code" >&2; exit 1; fi
