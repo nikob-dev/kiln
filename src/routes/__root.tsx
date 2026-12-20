@@ -86,7 +86,8 @@ function Footer() {
 	return (
 		<footer className="site-footer">
 			<div>
-				<p className="mono">
+				{/* Server and browser can disagree on the year around New Year; either is fine. */}
+				<p className="mono" suppressHydrationWarning>
 					© {new Date().getUTCFullYear()} {site.name}
 				</p>
 				<SiteLinks label="Footer links" />
