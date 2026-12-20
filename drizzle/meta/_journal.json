@@ -15,6 +15,13 @@
       "when": 1797711376289,
       "tag": "0001_hard_archangel",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797747319737,
+      "tag": "0002_charming_power_pack",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { MAX_NOTE_LENGTH, noteInput } from "#/lib/note-input";
 import { api } from "./api";
-import { signUp } from "./testing";
+import { env } from "./env";
+import { createNote, listPublishedNotes, setNotePublished } from "./notes";
+import { type SignedUp, signUp } from "./testing";
 
 interface NoteJson {
 	id: string;
@@ -91,5 +93,96 @@ describe("notes api", () => {
 		expect((await listNotes(alice.cookie)).map((note) => note.body)).toEqual([
 			"alice's note",
 		]);
+	});
+});
+
+async function userId(account: SignedUp): Promise<string> {
+	return ((await account.response.clone().json()) as { user: { id: string } })
+		.user.id;
+}
+
+// Runs fn with SITE_OWNER_EMAIL set to email (or unset), then restores it.
+async function withSiteOwner(
+	email: string | undefined,
+	fn: () => Promise<void>,
+): Promise<void> {
+	const previous = env.SITE_OWNER_EMAIL;
+	env.SITE_OWNER_EMAIL = email;
+	try {
+		await fn();
+	} finally {
+		env.SITE_OWNER_EMAIL = previous;
+	}
+}
+
+describe("published notes", () => {
+	test("published_notes_list_returns_only_the_owners_published_notes_newest_first", async () => {
+		const owner = await signUp();
+		const other = await signUp();
+		const ownerId = await userId(owner);
+		const otherId = await userId(other);
+		const first = await createNote(ownerId, { body: "first published" });
+		const second = await createNote(ownerId, { body: "second published" });
+		await createNote(ownerId, { body: "still a draft" });
+		const othersNote = await createNote(otherId, { body: "not the owner's" });
+		await setNotePublished(ownerId, first.id, true);
+		await setNotePublished(ownerId, second.id, true);
+		await setNotePublished(otherId, othersNote.id, true);
+
+		await withSiteOwner(owner.email, async () => {
+			const published = await listPublishedNotes(10);
+			expect(published.map((note) => note.body)).toEqual([
+				"second published",
+				"first published",
+			]);
+		});
+	});
+
+	test("published_notes_list_with_owner_unset_returns_empty", async () => {
+		const owner = await signUp();
+		const ownerId = await userId(owner);
+		const created = await createNote(ownerId, { body: "published" });
+		await setNotePublished(ownerId, created.id, true);
+
+		await withSiteOwner(undefined, async () => {
+			expect(await listPublishedNotes(10)).toEqual([]);
+		});
+	});
+
+	test("published_notes_unpublish_removes_the_note_from_the_list", async () => {
+		const owner = await signUp();
+		const ownerId = await userId(owner);
+		const created = await createNote(ownerId, { body: "briefly public" });
+		await setNotePublished(ownerId, created.id, true);
+		const unpublished = await setNotePublished(ownerId, created.id, false);
+		expect(unpublished?.publishedAt).toBeNull();
+
+		await withSiteOwner(owner.email, async () => {
+			expect(await listPublishedNotes(10)).toEqual([]);
+		});
+	});
+
+	test("published_notes_republish_keeps_the_original_date", async () => {
+		const owner = await signUp();
+		const ownerId = await userId(owner);
+		const created = await createNote(ownerId, { body: "published twice" });
+		const first = await setNotePublished(ownerId, created.id, true);
+		const again = await setNotePublished(ownerId, created.id, true);
+		expect(first?.publishedAt).toBeInstanceOf(Date);
+		expect(again?.publishedAt).toEqual(first?.publishedAt ?? null);
+	});
+
+	test("published_notes_set_on_someone_elses_note_returns_null_and_changes_nothing", async () => {
+		const owner = await signUp();
+		const intruder = await signUp();
+		const ownerId = await userId(owner);
+		const created = await createNote(ownerId, { body: "mine" });
+
+		expect(
+			await setNotePublished(await userId(intruder), created.id, true),
+		).toBeNull();
+		await withSiteOwner(owner.email, async () => {
+			expect(await listPublishedNotes(10)).toEqual([]);
+		});
 	});
 });

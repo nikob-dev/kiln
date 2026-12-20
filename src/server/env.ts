@@ -12,6 +12,11 @@ const envSchema = z
 		RESEND_API_KEY: z.string().min(1).optional(),
 		EMAIL_FROM: z.string().default("kiln <noreply@mail.smelterlab.com>"),
 		DEBUG_TOKEN: z.string().min(32).optional(),
+		// The account whose published notes appear on the public site. Unset: none do.
+		SITE_OWNER_EMAIL: z
+			.email()
+			.transform((email) => email.toLowerCase())
+			.optional(),
 	})
 	.refine((value) => value.APP_ENV === "local" || value.RESEND_API_KEY, {
 		message:
