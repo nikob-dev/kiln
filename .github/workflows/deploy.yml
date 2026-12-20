@@ -1,0 +1,59 @@
+name: Deploy
+
+on:
+  # Staging: after CI passes on a push to main (that is, after a merged PR).
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Production: started by hand, then approved in the "production" environment.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time across both apps: a release_command machine plus two app
+# machines is the Fly Free plan's limit of 3.
+concurrency:
+  group: fly-deploy
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: https://kiln-staging.fly.dev
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: jdx/mise-action@v5
+      # Builds on this runner (--local-only): no Fly builder machine, and the image
+      # gets the exact Bun version the tests ran with.
+      - run: >-
+          mise x flyctl@latest -- flyctl deploy -c fly.staging.toml --local-only
+          --build-arg BUN_VERSION="$(mise current bun)"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  production:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production # required reviewer: nikob-dev
+      url: https://kiln.smelterlab.com
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: >-
+          mise x flyctl@latest -- flyctl deploy -c fly.toml --local-only
+          --build-arg BUN_VERSION="$(mise current bun)"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

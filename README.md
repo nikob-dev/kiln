@@ -33,6 +33,10 @@ mise run check                           # tsc, biome, unit, E2E
 Unit tests (`src/**/*.test.ts`) call the Hono app in-process against the real database.
 E2E tests (`e2e/*.e2e.ts`) drive Chromium through the running app.
 
+**Databases:** local work (dev, tests) always uses the OrbStack Postgres from `mise run db`.
+Neon holds only the deployed databases: branch `staging` for kiln-staging and `production` for
+kiln-prod, reached through each app's `DATABASE_URL` secret. Never put a Neon URL in `.env`.
+
 ## Run the production image
 
 ```bash
@@ -40,3 +44,39 @@ docker compose --profile app up --build  # http://localhost:3001
 ```
 
 Built from `dotfiles/templates/app` with `scripts/new-app.sh`.
+
+## Deploy
+
+| Environment | URL                          | How it deploys                                |
+| ----------- | ---------------------------- | --------------------------------------------- |
+| staging     | https://kiln-staging.fly.dev | automatically, after CI passes on `main`      |
+| production  | https://kiln.smelterlab.com  | Actions → Deploy → Run workflow, then approve |
+
+Migrations run before each deploy (`release_command`); a failed migration stops it.
+First-time setup: `bun infra/bootstrap.ts` (idempotent), then the steps it prints.
+Set a pasted secret with `infra/set-secret.sh <app> <NAME>` (input hidden).
+
+## Backups
+
+Every Sunday 07:00 UTC, `.github/workflows/backup.yml` runs `bun /app/jobs/backup.js` on
+the prod machine: `pg_dump` to the `kiln-backups` bucket (Tigris), 12 weeks kept, row
+counts saved next to each dump, check-in to Sentry's cron monitor.
+
+Restore the newest dump into a local database:
+
+```bash
+urls=$(fly ssh console -a kiln-prod -C "bun /app/jobs/backup.js --presign-latest")
+curl -sfo /tmp/kiln.dump "$(echo "$urls" | jq -r .dump)"
+docker compose exec -T db createdb -U app restore_check
+docker compose exec -T db pg_restore -U app -d restore_check --no-owner < /tmp/kiln.dump
+```
+
+## Add-on: Fly Managed Postgres (later, $4/mo per cluster)
+
+The app only reads `DATABASE_URL`, so moving off Neon is data plus one secret:
+
+1. `fly mpg create --name kiln-db --region iad --plan dev-256 --pg-major-version 18`
+2. Copy data: `pg_dump` from Neon, `pg_restore` into the new cluster (`fly mpg proxy` for access).
+3. `fly secrets unset DATABASE_URL -a kiln-prod --stage`, then
+   `fly mpg attach <cluster-id> -a kiln-prod --hide-connection-string`.
+4. Deploy. Repeat with `kiln-staging-db` for staging.

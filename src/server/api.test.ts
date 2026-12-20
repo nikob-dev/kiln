@@ -37,3 +37,23 @@ describe("api", () => {
 		expect(signIn.status).toBe(401);
 	});
 });
+
+describe("api operations", () => {
+	test("api_live_returns_ok_without_touching_the_database", async () => {
+		const response = await api.request("/api/live");
+		expect(response.status).toBe(200);
+		expect(await response.json()).toEqual({ status: "ok" });
+	});
+
+	test("api_debug_error_is_404_without_a_token", async () => {
+		const response = await api.request("/api/debug/error");
+		expect(response.status).toBe(404);
+	});
+
+	test("api_debug_error_is_404_with_a_wrong_token", async () => {
+		const response = await api.request("/api/debug/error", {
+			headers: { "x-debug-token": "x".repeat(40) },
+		});
+		expect(response.status).toBe(404);
+	});
+});

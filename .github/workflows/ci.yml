@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The ruleset on main requires this job by name: rename it there too if it changes.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18 # same major as compose.yaml and the Neon project
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app -d app"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5 # installs Bun from mise.toml + mise.lock
+      - run: bun install --frozen-lockfile
+      - name: Write .env (throwaway values, CI only)
+        run: |
+          {
+            echo "DATABASE_URL=postgres://app:app@localhost:5432/app"
+            echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)"
+            echo "BETTER_AUTH_URL=http://localhost:3000"
+          } > .env
+      - run: bunx --bun playwright install --with-deps chromium
+      - run: mise run migrate
+      - run: mise run check
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
