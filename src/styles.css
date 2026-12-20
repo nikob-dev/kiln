@@ -42,3 +42,40 @@ button {
 [role="alert"] {
 	color: #b00020;
 }
+
+/* Pipeline hero: SMIL keeps moving under CSS, so swap in static dots for reduced motion. */
+.pipeline .dots-resting {
+	display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.pipeline .dots-moving {
+		display: none;
+	}
+	.pipeline .dots-resting {
+		display: inline;
+	}
+}
+.pipeline {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.pipeline .box {
+	fill: #fff;
+	stroke: currentColor;
+	stroke-width: 2;
+}
+.pipeline .wire {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+}
+.pipeline .dot {
+	fill: currentColor;
+}
+.pipeline .box-label {
+	fill: currentColor;
+	font-family: ui-monospace, monospace;
+	font-size: 14px;
+	text-anchor: middle;
+}

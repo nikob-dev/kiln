@@ -29,7 +29,7 @@ function formatTime(date: Date): string {
 }
 
 function Notes() {
-	const notes = Route.useLoaderData();
+	const { notes, isOwner } = Route.useLoaderData();
 	const router = useRouter();
 	const hydrated = useHydrated();
 	const [error, setError] = useState<string | null>(null);
@@ -52,6 +52,25 @@ function Notes() {
 			}
 			setError(null);
 			form.reset();
+			await router.invalidate();
+		} finally {
+			setPending(false);
+		}
+	}
+
+	async function togglePublished(id: string, published: boolean) {
+		setPending(true);
+		try {
+			const response = await fetch(`/api/notes/${id}/publish`, {
+				method: "PATCH",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({ published }),
+			});
+			if (!response.ok) {
+				setError(await errorMessage(response));
+				return;
+			}
+			setError(null);
 			await router.invalidate();
 		} finally {
 			setPending(false);
@@ -81,6 +100,15 @@ function Notes() {
 							<time dateTime={note.createdAt.toISOString()}>
 								{formatTime(note.createdAt)}
 							</time>
+							{isOwner && (
+								<button
+									type="button"
+									disabled={!hydrated || pending}
+									onClick={() => togglePublished(note.id, !note.publishedAt)}
+								>
+									{note.publishedAt ? "Unpublish" : "Publish"}
+								</button>
+							)}
 						</li>
 					))}
 				</ul>
