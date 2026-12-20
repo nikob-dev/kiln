@@ -33,6 +33,17 @@ mise run check                           # tsc, biome, unit, E2E
 Unit tests (`src/**/*.test.ts`) call the Hono app in-process against the real database.
 E2E tests (`e2e/*.e2e.ts`) drive Chromium through the running app.
 
+**TODO (Neon):** `neon init` pointed `.env`'s `DATABASE_URL` at a Neon branch with no tables, so
+`mise run check` fails there. mise's `.env` loading also overrides shell variables. Until the Neon
+branch is migrated and set up for tests, run the checks against local Postgres:
+
+```bash
+mise run db
+export DATABASE_URL=postgres://app:app@localhost:5432/app PATH="$(dirname "$(mise which bun)"):$PATH"
+bunx --bun drizzle-kit migrate
+bunx --bun tsc --noEmit && bunx --bun biome check . && bun test && bunx --bun playwright test
+```
+
 ## Run the production image
 
 ```bash
