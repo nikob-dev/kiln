@@ -28,12 +28,12 @@ mise run dev          # http://localhost:3000
 
 ## Environment
 
-| Variable             | Required | What it is                                                         |
-| -------------------- | -------- | ------------------------------------------------------------------ |
-| `DATABASE_URL`       | yes      | Postgres; local only in `.env`                                     |
-| `BETTER_AUTH_SECRET` | yes      | `openssl rand -base64 32`                                          |
-| `BETTER_AUTH_URL`    | yes      | the app's origin                                                   |
-| `SITE_OWNER_EMAIL`   | no       | the account whose notes can be published; unset, nothing is public |
+| Variable             | Required | What it is                                                                         |
+| -------------------- | -------- | ---------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | yes      | Postgres; local only in `.env`                                                     |
+| `BETTER_AUTH_SECRET` | yes      | `openssl rand -base64 32`                                                          |
+| `BETTER_AUTH_URL`    | yes      | the app's origin                                                                   |
+| `SITE_OWNER_EMAIL`   | no       | the account that can publish, once its email is verified; unset, nothing is public |
 
 Deployed apps also need `RESEND_API_KEY`; see `src/server/env.ts` for the rest.
 
