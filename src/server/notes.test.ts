@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { MAX_NOTE_LENGTH, noteInput } from "#/lib/note-input";
 import { api } from "./api";
 import { createNote, listPublishedNotes, setNotePublished } from "./notes";
-import { signUp, userId, withSiteOwner } from "./testing";
+import { signUp, signUpVerified, userId, withSiteOwner } from "./testing";
 
 interface NoteJson {
 	id: string;
@@ -97,7 +97,7 @@ describe("notes api", () => {
 
 describe("published notes", () => {
 	test("published_notes_list_returns_only_the_owners_published_notes_newest_first", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const other = await signUp();
 		const ownerId = await userId(owner);
 		const otherId = await userId(other);
@@ -119,7 +119,7 @@ describe("published notes", () => {
 	});
 
 	test("published_notes_list_with_owner_unset_returns_empty", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const ownerId = await userId(owner);
 		const created = await createNote(ownerId, { body: "published" });
 		await setNotePublished(ownerId, created.id, true);
@@ -130,7 +130,7 @@ describe("published notes", () => {
 	});
 
 	test("published_notes_unpublish_removes_the_note_from_the_list", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const ownerId = await userId(owner);
 		const created = await createNote(ownerId, { body: "briefly public" });
 		await setNotePublished(ownerId, created.id, true);
@@ -143,7 +143,7 @@ describe("published notes", () => {
 	});
 
 	test("published_notes_republish_keeps_the_original_date", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const ownerId = await userId(owner);
 		const created = await createNote(ownerId, { body: "published twice" });
 		const first = await setNotePublished(ownerId, created.id, true);
@@ -153,7 +153,7 @@ describe("published notes", () => {
 	});
 
 	test("published_notes_set_on_someone_elses_note_returns_null_and_changes_nothing", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const intruder = await signUp();
 		const ownerId = await userId(owner);
 		const created = await createNote(ownerId, { body: "mine" });
@@ -200,7 +200,7 @@ describe("publish api", () => {
 	});
 
 	test("publish_by_the_owner_returns_200_and_shows_publicly", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const created = await createViaApi(owner.cookie, "hello, world");
 
 		await withSiteOwner(owner.email, async () => {
@@ -224,7 +224,7 @@ describe("publish api", () => {
 	});
 
 	test("publish_by_a_non_owner_returns_403_and_stays_private", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const other = await signUp();
 		const created = await createViaApi(other.cookie, "not for the site");
 
@@ -238,7 +238,7 @@ describe("publish api", () => {
 	});
 
 	test("publish_someone_elses_note_returns_404", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const other = await signUp();
 		const created = await createViaApi(other.cookie, "someone else's");
 
@@ -251,7 +251,7 @@ describe("publish api", () => {
 	});
 
 	test("publish_with_a_malformed_id_returns_404", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		await withSiteOwner(owner.email, async () => {
 			const response = await patchPublish(owner.cookie, "not-a-uuid", {
 				published: true,
@@ -261,7 +261,7 @@ describe("publish api", () => {
 	});
 
 	test("publish_with_an_invalid_body_returns_400", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const created = await createViaApi(owner.cookie, "draft");
 		await withSiteOwner(owner.email, async () => {
 			const response = await patchPublish(owner.cookie, created.id, {
@@ -272,7 +272,7 @@ describe("publish api", () => {
 	});
 
 	test("published_list_shows_neither_drafts_nor_non_owner_notes", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const other = await signUp();
 		await createViaApi(owner.cookie, "owner's draft");
 		const othersNote = await createViaApi(other.cookie, "other's note");
@@ -285,11 +285,28 @@ describe("publish api", () => {
 	});
 
 	test("published_list_with_owner_unset_returns_empty", async () => {
-		const owner = await signUp();
+		const owner = await signUpVerified();
 		const created = await createViaApi(owner.cookie, "was public");
 		await setNotePublished(await userId(owner), created.id, true);
 
 		await withSiteOwner(undefined, async () => {
+			expect(await listPublic()).toEqual([]);
+		});
+	});
+});
+
+describe("site owner", () => {
+	test("site_owner_unverified_email_gets_403_and_nothing_is_public", async () => {
+		// Sign-up is open: whoever registers the owner's address first must not own the site.
+		const impostor = await signUp();
+		const created = await createViaApi(impostor.cookie, "not really Niko");
+		await setNotePublished(await userId(impostor), created.id, true);
+
+		await withSiteOwner(impostor.email, async () => {
+			const response = await patchPublish(impostor.cookie, created.id, {
+				published: false,
+			});
+			expect(response.status).toBe(403);
 			expect(await listPublic()).toEqual([]);
 		});
 	});

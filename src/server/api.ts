@@ -114,7 +114,7 @@ const noteId = z.uuid();
 // Only the site owner publishes: their published notes are the public writing list.
 notes.patch("/:id/publish", async (c) => {
 	const user = c.get("user");
-	if (!isSiteOwner(user.email)) {
+	if (!isSiteOwner(user)) {
 		return c.json({ error: "Only the site owner can publish" }, 403);
 	}
 	let raw: unknown;

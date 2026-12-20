@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUp } from "./helpers";
+import { signIn, signUp } from "./helpers";
 
 const ownerEmail = process.env.E2E_SITE_OWNER_EMAIL;
 
@@ -25,7 +25,7 @@ test("site_owner_publish_shows_on_writing_and_home_then_unpublish_removes_it", a
 }) => {
 	if (!ownerEmail)
 		throw new Error("E2E_SITE_OWNER_EMAIL is set by playwright.config.ts");
-	await signUp(page, ownerEmail);
+	await signIn(page, ownerEmail);
 	const body = `Published from E2E ${crypto.randomUUID().slice(0, 8)}`;
 
 	await page.getByRole("link", { name: "Notes" }).click();

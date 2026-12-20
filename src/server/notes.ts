@@ -18,10 +18,19 @@ const noteColumns = {
 	publishedAt: note.publishedAt,
 };
 
+// The owner is SITE_OWNER_EMAIL, and only once that address is verified: sign-up is
+// open, so an unverified match could be anyone who typed the address first.
 // Read at call time, not import time, so tests can set it per case.
-export function isSiteOwner(email: string): boolean {
+export function isSiteOwner(account: {
+	email: string;
+	emailVerified: boolean;
+}): boolean {
 	const owner = env.SITE_OWNER_EMAIL;
-	return owner !== undefined && email.toLowerCase() === owner;
+	return (
+		owner !== undefined &&
+		account.emailVerified &&
+		account.email.toLowerCase() === owner
+	);
 }
 
 export async function listNotes(userId: string): Promise<Note[]> {
@@ -54,7 +63,11 @@ export async function listPublishedNotes(limit: number): Promise<Note[]> {
 		.from(note)
 		.innerJoin(user, eq(user.id, note.userId))
 		.where(
-			and(eq(sql`lower(${user.email})`, owner), isNotNull(note.publishedAt)),
+			and(
+				eq(sql`lower(${user.email})`, owner),
+				eq(user.emailVerified, true),
+				isNotNull(note.publishedAt),
+			),
 		)
 		.orderBy(desc(note.publishedAt))
 		.limit(limit);

@@ -12,7 +12,7 @@ export const getMyNotes = createServerFn({ method: "GET" }).handler(
 		if (!session) throw new Error("getMyNotes called without a session");
 		return {
 			notes: await listNotes(session.user.id),
-			isOwner: isSiteOwner(session.user.email),
+			isOwner: isSiteOwner(session.user),
 		};
 	},
 );
