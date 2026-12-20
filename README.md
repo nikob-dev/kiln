@@ -37,6 +37,10 @@ mise run dev          # http://localhost:3000
 
 Deployed apps also need `RESEND_API_KEY`; see `src/server/env.ts` for the rest.
 
+**Setting up the site owner:** sign up with the owner address and click the verification link
+_before_ setting `SITE_OWNER_EMAIL` on an app. Sign-up is open, so if that address is already
+taken when you try, someone else registered it: don't click any verification email for it.
+
 ## Test it
 
 ```bash
