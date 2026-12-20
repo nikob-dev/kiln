@@ -3,7 +3,7 @@ app = "kiln-staging"
 primary_region = "iad"
 
 [deploy]
-  release_command = "bun /app/jobs/migrate.js"
+  release_command = "bun --no-install /app/jobs/migrate.js"
 
 [env]
   APP_ENV = "staging"

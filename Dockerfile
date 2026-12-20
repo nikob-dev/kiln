@@ -13,8 +13,15 @@ COPY . .
 RUN bun run build \
  && bun build src/jobs/migrate.ts src/jobs/backup.ts --target bun --outdir jobs
 
-# Runtime: .output is self-contained (Nitro traces and copies the server's
-# dependencies), so no node_modules and no install step are needed here.
+# Production dependencies from bun.lock. The server bundle imports @sentry/* as bare
+# modules (vite.config.ts keeps them external for Sentry's tracing), so they must ship.
+FROM oven/bun:${BUN_VERSION} AS deps
+WORKDIR /app
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
+
+# Runtime. --no-install stops Bun from fetching a missing package from npm at startup:
+# a missing dependency must crash the boot, not run an untested version.
 FROM oven/bun:${BUN_VERSION}-slim AS runtime
 # pg_dump for the backup job. Its major must be >= the database server's major.
 ARG PG_MAJOR=18
@@ -27,9 +34,10 @@ WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000
+COPY --from=deps --chown=bun:bun /app/node_modules ./node_modules
 COPY --from=build --chown=bun:bun /app/.output ./.output
 COPY --from=build --chown=bun:bun /app/jobs ./jobs
 COPY --from=build --chown=bun:bun /app/drizzle ./drizzle
 USER bun
 EXPOSE 3000
-CMD ["bun", ".output/server/index.mjs"]
+CMD ["bun", "--no-install", ".output/server/index.mjs"]
