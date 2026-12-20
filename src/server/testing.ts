@@ -29,3 +29,22 @@ export async function signUp(email = uniqueEmail()): Promise<SignedUp> {
 		.join("; ");
 	return { email, cookie, response };
 }
+
+export async function userId(account: SignedUp): Promise<string> {
+	return ((await account.response.clone().json()) as { user: { id: string } })
+		.user.id;
+}
+
+// Runs fn with SITE_OWNER_EMAIL set to email (or unset), then restores it.
+export async function withSiteOwner(
+	email: string | undefined,
+	fn: () => Promise<void>,
+): Promise<void> {
+	const previous = env.SITE_OWNER_EMAIL;
+	env.SITE_OWNER_EMAIL = email;
+	try {
+		await fn();
+	} finally {
+		env.SITE_OWNER_EMAIL = previous;
+	}
+}

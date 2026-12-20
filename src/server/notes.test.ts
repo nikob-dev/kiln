@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { MAX_NOTE_LENGTH, noteInput } from "#/lib/note-input";
 import { api } from "./api";
-import { env } from "./env";
 import { createNote, listPublishedNotes, setNotePublished } from "./notes";
-import { type SignedUp, signUp } from "./testing";
+import { signUp, userId, withSiteOwner } from "./testing";
 
 interface NoteJson {
 	id: string;
@@ -96,25 +95,6 @@ describe("notes api", () => {
 	});
 });
 
-async function userId(account: SignedUp): Promise<string> {
-	return ((await account.response.clone().json()) as { user: { id: string } })
-		.user.id;
-}
-
-// Runs fn with SITE_OWNER_EMAIL set to email (or unset), then restores it.
-async function withSiteOwner(
-	email: string | undefined,
-	fn: () => Promise<void>,
-): Promise<void> {
-	const previous = env.SITE_OWNER_EMAIL;
-	env.SITE_OWNER_EMAIL = email;
-	try {
-		await fn();
-	} finally {
-		env.SITE_OWNER_EMAIL = previous;
-	}
-}
-
 describe("published notes", () => {
 	test("published_notes_list_returns_only_the_owners_published_notes_newest_first", async () => {
 		const owner = await signUp();
@@ -183,6 +163,134 @@ describe("published notes", () => {
 		).toBeNull();
 		await withSiteOwner(owner.email, async () => {
 			expect(await listPublishedNotes(10)).toEqual([]);
+		});
+	});
+});
+
+async function patchPublish(
+	cookie: string,
+	id: string,
+	body: unknown,
+): Promise<Response> {
+	return await api.request(`/api/notes/${id}/publish`, {
+		method: "PATCH",
+		headers: { "content-type": "application/json", cookie },
+		body: JSON.stringify(body),
+	});
+}
+
+async function createViaApi(cookie: string, body: string): Promise<NoteJson> {
+	const response = await postNote(cookie, { body });
+	expect(response.status).toBe(201);
+	return ((await response.json()) as { note: NoteJson }).note;
+}
+
+async function listPublic(): Promise<NoteJson[]> {
+	const response = await api.request("/api/published");
+	expect(response.status).toBe(200);
+	return ((await response.json()) as { notes: NoteJson[] }).notes;
+}
+
+describe("publish api", () => {
+	test("publish_without_a_session_returns_401", async () => {
+		const response = await patchPublish("", crypto.randomUUID(), {
+			published: true,
+		});
+		expect(response.status).toBe(401);
+	});
+
+	test("publish_by_the_owner_returns_200_and_shows_publicly", async () => {
+		const owner = await signUp();
+		const created = await createViaApi(owner.cookie, "hello, world");
+
+		await withSiteOwner(owner.email, async () => {
+			const response = await patchPublish(owner.cookie, created.id, {
+				published: true,
+			});
+			expect(response.status).toBe(200);
+			const { note } = (await response.json()) as {
+				note: NoteJson & { publishedAt: string | null };
+			};
+			expect(note.id).toBe(created.id);
+			expect(note.publishedAt).not.toBeNull();
+			expect((await listPublic()).map((n) => n.id)).toEqual([created.id]);
+
+			const off = await patchPublish(owner.cookie, created.id, {
+				published: false,
+			});
+			expect(off.status).toBe(200);
+			expect(await listPublic()).toEqual([]);
+		});
+	});
+
+	test("publish_by_a_non_owner_returns_403_and_stays_private", async () => {
+		const owner = await signUp();
+		const other = await signUp();
+		const created = await createViaApi(other.cookie, "not for the site");
+
+		await withSiteOwner(owner.email, async () => {
+			const response = await patchPublish(other.cookie, created.id, {
+				published: true,
+			});
+			expect(response.status).toBe(403);
+			expect(await listPublic()).toEqual([]);
+		});
+	});
+
+	test("publish_someone_elses_note_returns_404", async () => {
+		const owner = await signUp();
+		const other = await signUp();
+		const created = await createViaApi(other.cookie, "someone else's");
+
+		await withSiteOwner(owner.email, async () => {
+			const response = await patchPublish(owner.cookie, created.id, {
+				published: true,
+			});
+			expect(response.status).toBe(404);
+		});
+	});
+
+	test("publish_with_a_malformed_id_returns_404", async () => {
+		const owner = await signUp();
+		await withSiteOwner(owner.email, async () => {
+			const response = await patchPublish(owner.cookie, "not-a-uuid", {
+				published: true,
+			});
+			expect(response.status).toBe(404);
+		});
+	});
+
+	test("publish_with_an_invalid_body_returns_400", async () => {
+		const owner = await signUp();
+		const created = await createViaApi(owner.cookie, "draft");
+		await withSiteOwner(owner.email, async () => {
+			const response = await patchPublish(owner.cookie, created.id, {
+				published: "yes",
+			});
+			expect(response.status).toBe(400);
+		});
+	});
+
+	test("published_list_shows_neither_drafts_nor_non_owner_notes", async () => {
+		const owner = await signUp();
+		const other = await signUp();
+		await createViaApi(owner.cookie, "owner's draft");
+		const othersNote = await createViaApi(other.cookie, "other's note");
+		// Publish other's note directly: the API would refuse them with 403.
+		await setNotePublished(await userId(other), othersNote.id, true);
+
+		await withSiteOwner(owner.email, async () => {
+			expect(await listPublic()).toEqual([]);
+		});
+	});
+
+	test("published_list_with_owner_unset_returns_empty", async () => {
+		const owner = await signUp();
+		const created = await createViaApi(owner.cookie, "was public");
+		await setNotePublished(await userId(owner), created.id, true);
+
+		await withSiteOwner(undefined, async () => {
+			expect(await listPublic()).toEqual([]);
 		});
 	});
 });
