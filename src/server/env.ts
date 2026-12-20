@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Parsed once at startup: a missing or malformed variable fails the boot, not a request.
-const envSchema = z
+export const envSchema = z
 	.object({
 		APP_ENV: z.enum(["local", "staging", "production"]).default("local"),
 		DATABASE_URL: z.string().min(1),
@@ -12,6 +12,15 @@ const envSchema = z
 		RESEND_API_KEY: z.string().min(1).optional(),
 		EMAIL_FROM: z.string().default("kiln <noreply@mail.smelterlab.com>"),
 		DEBUG_TOKEN: z.string().min(32).optional(),
+		// The account whose published notes appear on the public site. Unset: none do.
+		// .env.example ships it empty, and an empty value means unset, not invalid.
+		SITE_OWNER_EMAIL: z.preprocess(
+			(value) => (value === "" ? undefined : value),
+			z
+				.email()
+				.transform((email) => email.toLowerCase())
+				.optional(),
+		),
 	})
 	.refine((value) => value.APP_ENV === "local" || value.RESEND_API_KEY, {
 		message:

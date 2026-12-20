@@ -1,6 +1,7 @@
 # kiln
 
-Reference web app: sign up, sign in, keep private notes.
+Niko Bussey's personal page: a public home and `/writing`, plus private notes that the site
+owner can publish there.
 TanStack Start (pages, SSR) + Hono (`/api/*`) + better-auth + Drizzle on Postgres, run by Bun.
 
 ## Run it
@@ -16,12 +17,29 @@ mise run dev          # http://localhost:3000
 
 ## API
 
-| Route             | Auth    | What it does                                     |
-| ----------------- | ------- | ------------------------------------------------ |
-| `GET /api/health` | none    | `{"status":"ok"}` once the database answers      |
-| `/api/auth/*`     | none    | better-auth: sign-up, sign-in, sign-out, session |
-| `GET /api/notes`  | session | your 50 newest notes                             |
-| `POST /api/notes` | session | `{"body": "..."}`, 1 to 2000 characters          |
+| Route                          | Auth    | What it does                                        |
+| ------------------------------ | ------- | --------------------------------------------------- |
+| `GET /api/health`              | none    | `{"status":"ok"}` once the database answers         |
+| `/api/auth/*`                  | none    | better-auth: sign-up, sign-in, sign-out, session    |
+| `GET /api/notes`               | session | your 50 newest notes                                |
+| `POST /api/notes`              | session | `{"body": "..."}`, 1 to 2000 characters             |
+| `PATCH /api/notes/:id/publish` | owner   | `{"published": true\|false}`; 403 unless site owner |
+| `GET /api/published`           | none    | the site owner's 50 newest published notes          |
+
+## Environment
+
+| Variable             | Required | What it is                                                                         |
+| -------------------- | -------- | ---------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | yes      | Postgres; local only in `.env`                                                     |
+| `BETTER_AUTH_SECRET` | yes      | `openssl rand -base64 32`                                                          |
+| `BETTER_AUTH_URL`    | yes      | the app's origin                                                                   |
+| `SITE_OWNER_EMAIL`   | no       | the account that can publish, once its email is verified; unset, nothing is public |
+
+Deployed apps also need `RESEND_API_KEY`; see `src/server/env.ts` for the rest.
+
+**Setting up the site owner:** sign up with the owner address and click the verification link
+_before_ setting `SITE_OWNER_EMAIL` on an app. Sign-up is open, so if that address is already
+taken when you try, someone else registered it: don't click any verification email for it.
 
 ## Test it
 

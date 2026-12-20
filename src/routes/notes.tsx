@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/tanstackstart-react";
 import {
 	createFileRoute,
 	redirect,
@@ -6,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { MAX_NOTE_LENGTH } from "#/lib/note-input";
+import { site } from "#/lib/site";
 import { getMyNotes } from "#/server/note-fns";
 
 export const Route = createFileRoute("/notes")({
@@ -13,6 +15,12 @@ export const Route = createFileRoute("/notes")({
 		if (!context.session) throw redirect({ to: "/sign-in" });
 	},
 	loader: () => getMyNotes(),
+	head: () => ({
+		meta: [
+			{ title: `Notes · ${site.name}` },
+			{ name: "description", content: "Your private notes." },
+		],
+	}),
 	component: Notes,
 });
 
@@ -29,7 +37,7 @@ function formatTime(date: Date): string {
 }
 
 function Notes() {
-	const notes = Route.useLoaderData();
+	const { notes, isOwner } = Route.useLoaderData();
 	const router = useRouter();
 	const hydrated = useHydrated();
 	const [error, setError] = useState<string | null>(null);
@@ -53,6 +61,33 @@ function Notes() {
 			setError(null);
 			form.reset();
 			await router.invalidate();
+		} catch (error) {
+			// Offline or aborted: tell the user and report it, never fail silently.
+			Sentry.captureException(error);
+			setError("Couldn't reach the server. Try again.");
+		} finally {
+			setPending(false);
+		}
+	}
+
+	async function togglePublished(id: string, published: boolean) {
+		setPending(true);
+		try {
+			const response = await fetch(`/api/notes/${id}/publish`, {
+				method: "PATCH",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({ published }),
+			});
+			if (!response.ok) {
+				setError(await errorMessage(response));
+				return;
+			}
+			setError(null);
+			await router.invalidate();
+		} catch (error) {
+			// Offline or aborted: tell the user and report it, never fail silently.
+			Sentry.captureException(error);
+			setError("Couldn't reach the server. Try again.");
 		} finally {
 			setPending(false);
 		}
@@ -74,13 +109,26 @@ function Notes() {
 			{notes.length === 0 ? (
 				<p>No notes yet.</p>
 			) : (
-				<ul aria-label="Your notes">
+				<ul className="notes-list" aria-label="Your notes">
 					{notes.map((note) => (
 						<li key={note.id}>
-							<p>{note.body}</p>
+							<p className="note-body">{note.body}</p>
 							<time dateTime={note.createdAt.toISOString()}>
 								{formatTime(note.createdAt)}
+								{note.publishedAt && (
+									<span className="published">published</span>
+								)}
 							</time>
+							{isOwner && (
+								<button
+									type="button"
+									className="secondary"
+									disabled={!hydrated || pending}
+									onClick={() => togglePublished(note.id, !note.publishedAt)}
+								>
+									{note.publishedAt ? "Unpublish" : "Publish"}
+								</button>
+							)}
 						</li>
 					))}
 				</ul>

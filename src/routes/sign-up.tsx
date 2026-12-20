@@ -1,8 +1,17 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
 import { AuthForm } from "#/lib/auth-form";
+import { site } from "#/lib/site";
 
-export const Route = createFileRoute("/sign-up")({ component: SignUp });
+export const Route = createFileRoute("/sign-up")({
+	head: () => ({
+		meta: [
+			{ title: `Sign up · ${site.name}` },
+			{ name: "description", content: "Create an account." },
+		],
+	}),
+	component: SignUp,
+});
 
 function SignUp() {
 	const router = useRouter();

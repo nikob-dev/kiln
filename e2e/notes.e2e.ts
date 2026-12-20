@@ -1,15 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
-
-async function signUp(page: Page): Promise<string> {
-	const email = `e2e-${crypto.randomUUID()}@example.com`;
-	await page.goto("/sign-up");
-	await page.getByLabel("Name").fill("E2E User");
-	await page.getByLabel("Email").fill(email);
-	await page.getByLabel("Password").fill("correct-horse-battery");
-	await page.getByRole("button", { name: "Create account" }).click();
-	await expect(page.getByTestId("signed-in-as")).toHaveText(email);
-	return email;
-}
+import { expect, test } from "@playwright/test";
+import { signUp } from "./helpers";
 
 test("notes_signed_out_visit_redirects_to_sign_in", async ({ page }) => {
 	await page.goto("/notes");

@@ -8,6 +8,8 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { authClient } from "#/lib/auth-client";
+import { site } from "#/lib/site";
+import { SiteLinks } from "#/lib/site-links";
 import { getSession } from "#/server/session";
 import appCss from "../styles.css?url";
 
@@ -18,7 +20,8 @@ export const Route = createRootRoute({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			{ title: "kiln" },
+			{ title: site.name },
+			{ name: "description", content: site.tagline },
 		],
 		links: [{ rel: "stylesheet", href: appCss }],
 	}),
@@ -32,8 +35,11 @@ function RootDocument({ children }: { children: ReactNode }) {
 				<HeadContent />
 			</head>
 			<body>
-				<Nav />
+				<header className="site-header">
+					<Nav />
+				</header>
 				<main>{children}</main>
+				<Footer />
 				<Scripts />
 			</body>
 		</html>
@@ -52,22 +58,45 @@ function Nav() {
 	}
 
 	return (
-		<nav>
-			<Link to="/">Home</Link>
-			{session ? (
+		<nav aria-label="Main">
+			<Link to="/" className="brand">
+				{site.name}
+			</Link>
+			<Link to="/writing">Writing</Link>
+			{session && (
 				<>
 					<Link to="/notes">Notes</Link>
-					<span data-testid="signed-in-as">{session.user.email}</span>
-					<button type="button" onClick={signOut} disabled={!hydrated}>
+					<button
+						type="button"
+						className="link-button"
+						onClick={signOut}
+						disabled={!hydrated}
+					>
 						Sign out
 					</button>
 				</>
-			) : (
-				<>
-					<Link to="/sign-in">Sign in</Link>
-					<Link to="/sign-up">Sign up</Link>
-				</>
 			)}
 		</nav>
+	);
+}
+
+// Sign-in stays reachable for the owner, just out of the main nav.
+function Footer() {
+	const { session } = Route.useRouteContext();
+	return (
+		<footer className="site-footer">
+			<div>
+				{/* Server and browser can disagree on the year around New Year; either is fine. */}
+				<p className="mono" suppressHydrationWarning>
+					© {new Date().getUTCFullYear()} {site.name}
+				</p>
+				<SiteLinks label="Footer links" />
+				{!session && (
+					<Link to="/sign-in" className="sign-in">
+						Sign in
+					</Link>
+				)}
+			</div>
+		</footer>
 	);
 }

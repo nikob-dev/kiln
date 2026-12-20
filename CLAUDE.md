@@ -11,8 +11,10 @@ Runtime and package manager: Bun, pinned through `mise.toml` / `mise.lock`.
 
 ## Layout
 
-- `src/routes/`: pages (TanStack file routes). `src/routes/api/$.ts` hands every `/api/*` request to Hono.
-- `src/server/api.ts`: the Hono app. `notes.ts`: note queries. `auth.ts`: better-auth. `db.ts`: Drizzle client. `env.ts`: env validation.
+- `src/routes/`: pages (TanStack file routes). `/` is the personal page, `/writing` lists published notes, `/notes` is private. `src/routes/api/$.ts` hands every `/api/*` request to Hono.
+- `src/lib/site.ts`: the personal page's content (bio, links; `href: "TODO"` renders as "(coming soon)").
+- `src/server/api.ts`: the Hono app. `notes.ts`: note queries, including publishing. `note-fns.ts`: server functions for page loaders. `auth.ts`: better-auth. `db.ts`: Drizzle client. `env.ts`: env validation.
+- Publishing: only the user whose email is `SITE_OWNER_EMAIL`, once verified, can publish; their notes with `published_at` set appear on `/` and `/writing`. E2E sets it per run in `playwright.config.ts`.
 - `src/server/schema.ts`: all tables. `auth-schema.ts` is generated: `bunx auth generate --config src/server/auth.ts --output src/server/auth-schema.ts --adapter drizzle --dialect postgresql`.
 - `src/jobs/`: one-off jobs bundled into the image: `migrate.ts` (Fly release_command), `backup.ts` (weekly, via GitHub).
 - `infra/bootstrap.ts`: idempotent Fly + GitHub setup. `fly.toml` is prod, `fly.staging.toml` staging.

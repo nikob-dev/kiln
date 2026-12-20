@@ -2,12 +2,19 @@ import { timingSafeEqual } from "node:crypto";
 import * as Sentry from "@sentry/tanstackstart-react";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { noteInput } from "#/lib/note-input";
+import { z } from "zod";
+import { noteInput, publishInput } from "#/lib/note-input";
 import { auth } from "./auth";
 import { sql } from "./db";
 import { env } from "./env";
 import { log } from "./log";
-import { createNote, listNotes } from "./notes";
+import {
+	createNote,
+	isSiteOwner,
+	listNotes,
+	listPublishedNotes,
+	setNotePublished,
+} from "./notes";
 
 type SessionUser = typeof auth.$Infer.Session.user;
 
@@ -101,6 +108,38 @@ notes.post("/", async (c) => {
 	const created = await createNote(c.get("user").id, parsed.data);
 	return c.json({ note: created }, 201);
 });
+
+const noteId = z.uuid();
+
+// Only the site owner publishes: their published notes are the public writing list.
+notes.patch("/:id/publish", async (c) => {
+	const user = c.get("user");
+	if (!isSiteOwner(user)) {
+		return c.json({ error: "Only the site owner can publish" }, 403);
+	}
+	let raw: unknown;
+	try {
+		raw = await c.req.json();
+	} catch {
+		return c.json({ error: "Body must be JSON" }, 400);
+	}
+	const parsed = publishInput.safeParse(raw);
+	if (!parsed.success) {
+		return c.json({ error: "Body must be { published: boolean }" }, 400);
+	}
+	// A malformed id can't name one of their notes; Postgres would reject it anyway.
+	const id = noteId.safeParse(c.req.param("id"));
+	const updated = id.success
+		? await setNotePublished(user.id, id.data, parsed.data.published)
+		: null;
+	if (!updated) return c.json({ error: "Note not found" }, 404);
+	return c.json({ note: updated });
+});
+
+// Public: the site owner's published notes. Empty when SITE_OWNER_EMAIL is unset.
+api.get("/published", async (c) =>
+	c.json({ notes: await listPublishedNotes(50) }),
+);
 
 // Mount after the sub-app is complete: route() copies the routes that exist at call time.
 api.route("/notes", notes);

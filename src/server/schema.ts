@@ -15,9 +15,13 @@ export const note = pgTable(
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
+		// Set when the site owner publishes the note; null means private.
+		publishedAt: timestamp("published_at", { withTimezone: true }),
 	},
-	// Serves the only query: one user's notes, newest first.
 	(table) => [
+		// One user's notes, newest first.
 		index("note_user_id_created_at_idx").on(table.userId, table.createdAt),
+		// Published notes, newest first.
+		index("note_published_at_idx").on(table.publishedAt),
 	],
 );

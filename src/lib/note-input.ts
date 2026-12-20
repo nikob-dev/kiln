@@ -16,3 +16,7 @@ export const noteInput = z.object({
 });
 
 export type NoteInput = z.infer<typeof noteInput>;
+
+export const publishInput = z.object({ published: z.boolean() });
+
+export type PublishInput = z.infer<typeof publishInput>;
