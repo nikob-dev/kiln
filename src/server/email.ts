@@ -11,6 +11,12 @@ export interface Email {
 export type SendEmail = (email: Email) => Promise<void>;
 type Logger = typeof log;
 
+// What a sent email may put in logs (and so in Sentry): never the address itself.
+// The Resend id finds the full message, recipient included, in the Resend dashboard.
+export function emailSentFields(to: string, id: string | undefined) {
+	return { toDomain: to.split("@").at(-1) ?? "", id };
+}
+
 // Without an API key (local, CI) emails go to the log instead of the network, so
 // sign-up works offline and the verification link is still readable.
 export function createEmailSender(
@@ -25,7 +31,7 @@ export function createEmailSender(
 	return async (email) => {
 		const { data, error } = await resend.emails.send({ from, ...email });
 		if (error) throw new Error(`Resend rejected the email: ${error.message}`);
-		logger("info", "email.sent", { to: email.to, id: data?.id });
+		logger("info", "email.sent", emailSentFields(email.to, data?.id));
 	};
 }
 

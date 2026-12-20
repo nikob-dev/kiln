@@ -53,6 +53,7 @@ Built from `dotfiles/templates/app` with `scripts/new-app.sh`.
 | production  | https://kiln.smelterlab.com  | Actions → Deploy → Run workflow, then approve |
 
 Migrations run before each deploy (`release_command`); a failed migration stops it.
+Each app runs one machine (`--ha=false`); the image ships its `node_modules` and runs `bun --no-install`.
 First-time setup: `bun infra/bootstrap.ts` (idempotent), then the steps it prints.
 Set a pasted secret with `infra/set-secret.sh <app> <NAME>` (input hidden).
 
@@ -69,6 +70,9 @@ urls=$(fly ssh console -a kiln-prod -C "bun /app/jobs/backup.js --presign-latest
 curl -sfo /tmp/kiln.dump "$(echo "$urls" | jq -r .dump)"
 docker compose exec -T db createdb -U app restore_check
 docker compose exec -T db pg_restore -U app -d restore_check --no-owner < /tmp/kiln.dump
+curl -sf "$(echo "$urls" | jq -r .counts)"   # compare with: SELECT count(*) per table
+rm /tmp/kiln.dump                              # it holds real user data
+docker compose exec -T db dropdb -U app restore_check
 ```
 
 ## Add-on: Fly Managed Postgres (later, $4/mo per cluster)
