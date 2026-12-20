@@ -28,6 +28,7 @@ Runtime and package manager: Bun, pinned through `mise.toml` / `mise.lock`.
 
 ## Production
 
+- Local dev and tests use the local Postgres only. Never put a Neon URL in `.env` and never run `neon init`: Neon's `production` branch is kiln-prod's live data.
 - Never run `fly deploy -c fly.toml`, `fly secrets` or anything else against `kiln-prod`. Prod deploys go through the approved GitHub workflow.
 - Log with `log()` from `src/server/log.ts` (JSON lines; Sentry gets a copy). Never log secrets, passwords or tokens.
 - Report caught errors with `Sentry.captureException`. Sentry collects no request data (`sentryDataCollection`); keep it that way.
