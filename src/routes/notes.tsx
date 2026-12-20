@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/tanstackstart-react";
 import {
 	createFileRoute,
 	redirect,
@@ -60,6 +61,10 @@ function Notes() {
 			setError(null);
 			form.reset();
 			await router.invalidate();
+		} catch (error) {
+			// Offline or aborted: tell the user and report it, never fail silently.
+			Sentry.captureException(error);
+			setError("Couldn't reach the server. Try again.");
 		} finally {
 			setPending(false);
 		}
@@ -79,6 +84,10 @@ function Notes() {
 			}
 			setError(null);
 			await router.invalidate();
+		} catch (error) {
+			// Offline or aborted: tell the user and report it, never fail silently.
+			Sentry.captureException(error);
+			setError("Couldn't reach the server. Try again.");
 		} finally {
 			setPending(false);
 		}
