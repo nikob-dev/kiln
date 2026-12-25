@@ -4,6 +4,7 @@ import {
 	Link,
 	Scripts,
 	useHydrated,
+	useMatches,
 	useRouter,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -16,19 +17,38 @@ import appCss from "../styles.css?url";
 export const Route = createRootRoute({
 	// Every page gets `session` in its route context (null when signed out).
 	beforeLoad: async () => ({ session: await getSession() }),
-	head: () => ({
+	head: ({ matches }) => ({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
 			{ title: site.name },
 			{ name: "description", content: site.tagline },
 		],
-		links: [{ rel: "stylesheet", href: appCss }],
+		// Bare pages (the design mockups) bring their own styles.
+		links: isBare(matches) ? [] : [{ rel: "stylesheet", href: appCss }],
 	}),
 	shellComponent: RootDocument,
 });
 
+function isBare(matches: { staticData: { bare?: boolean } }[]) {
+	return matches.some((match) => match.staticData.bare);
+}
+
 function RootDocument({ children }: { children: ReactNode }) {
+	const bare = isBare(useMatches());
+	if (bare) {
+		return (
+			<html lang="en">
+				<head>
+					<HeadContent />
+				</head>
+				<body>
+					{children}
+					<Scripts />
+				</body>
+			</html>
+		);
+	}
 	return (
 		<html lang="en">
 			<head>

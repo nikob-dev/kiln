@@ -24,4 +24,8 @@ declare module "@tanstack/react-router" {
 	interface Register {
 		router: ReturnType<typeof getRouter>;
 	}
+	// A bare route renders without the site's header, footer and stylesheet.
+	interface StaticDataRouteOption {
+		bare?: boolean;
+	}
 }
