@@ -155,20 +155,20 @@ function OtherPages() {
 			<div className="d3-other-grid">
 				<figure id="sign-in-preview" className="d3-card">
 					<figcaption>Sign in</figcaption>
-					<form className="d3-form" onSubmit={(e) => e.preventDefault()}>
+					<div className="d3-form">
 						<label>
 							Email
-							<input type="email" name="email" autoComplete="off" />
+							<input type="email" autoComplete="off" />
 						</label>
 						<label>
 							Password
-							<input type="password" name="password" autoComplete="off" />
+							<input type="password" autoComplete="off" />
 						</label>
-						<button type="submit">Let me in</button>
+						<button type="button">Let me in</button>
 						<p>
 							New here? <a href="#sign-in-preview">Make an account</a>
 						</p>
-					</form>
+					</div>
 				</figure>
 				<figure className="d3-card">
 					<figcaption>Notes</figcaption>

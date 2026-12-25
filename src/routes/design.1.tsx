@@ -141,20 +141,20 @@ function OtherPages() {
 			<div className="d1-other-grid">
 				<figure id="sign-in-preview">
 					<figcaption>Sign in</figcaption>
-					<form className="d1-form" onSubmit={(e) => e.preventDefault()}>
+					<div className="d1-form">
 						<label>
 							Email
-							<input type="email" name="email" autoComplete="off" />
+							<input type="email" autoComplete="off" />
 						</label>
 						<label>
 							Password
-							<input type="password" name="password" autoComplete="off" />
+							<input type="password" autoComplete="off" />
 						</label>
-						<button type="submit">Sign in</button>
+						<button type="button">Sign in</button>
 						<p className="d1-small">
 							No account? <a href="#sign-in-preview">Create one</a>
 						</p>
-					</form>
+					</div>
 				</figure>
 				<figure>
 					<figcaption>Notes</figcaption>

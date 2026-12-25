@@ -182,20 +182,20 @@ function OtherPages() {
 			<div className="d2-other-grid">
 				<figure id="sign-in-preview" className="d2-panel">
 					<figcaption className="d2-mono">/sign-in</figcaption>
-					<form className="d2-form" onSubmit={(e) => e.preventDefault()}>
+					<div className="d2-form">
 						<label>
 							<span className="d2-mono">email</span>
-							<input type="email" name="email" autoComplete="off" />
+							<input type="email" autoComplete="off" />
 						</label>
 						<label>
 							<span className="d2-mono">password</span>
-							<input type="password" name="password" autoComplete="off" />
+							<input type="password" autoComplete="off" />
 						</label>
-						<button type="submit">Sign in</button>
+						<button type="button">Sign in</button>
 						<p className="d2-mono d2-muted">
 							no account? <a href="#sign-in-preview">create one</a>
 						</p>
-					</form>
+					</div>
 				</figure>
 				<figure className="d2-panel">
 					<figcaption className="d2-mono">/notes</figcaption>
