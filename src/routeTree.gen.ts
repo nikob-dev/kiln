@@ -15,6 +15,9 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as WritingRouteImport } from './routes/writing'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
+import { Route as Design1RouteImport } from './routes/design.1'
+import { Route as Design2RouteImport } from './routes/design.2'
+import { Route as Design3RouteImport } from './routes/design.3'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +49,21 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
   path: '/api/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Design1Route = Design1RouteImport.update({
+  id: '/design/1',
+  path: '/design/1',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Design2Route = Design2RouteImport.update({
+  id: '/design/2',
+  path: '/design/2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Design3Route = Design3RouteImport.update({
+  id: '/design/3',
+  path: '/design/3',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +72,9 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/writing': typeof WritingRoute
   '/api/$': typeof ApiSplatRoute
+  '/design/1': typeof Design1Route
+  '/design/2': typeof Design2Route
+  '/design/3': typeof Design3Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +83,9 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/writing': typeof WritingRoute
   '/api/$': typeof ApiSplatRoute
+  '/design/1': typeof Design1Route
+  '/design/2': typeof Design2Route
+  '/design/3': typeof Design3Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,12 +95,33 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/writing': typeof WritingRoute
   '/api/$': typeof ApiSplatRoute
+  '/design/1': typeof Design1Route
+  '/design/2': typeof Design2Route
+  '/design/3': typeof Design3Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/notes' | '/sign-in' | '/sign-up' | '/writing' | '/api/$'
+  fullPaths:
+    | '/'
+    | '/notes'
+    | '/sign-in'
+    | '/sign-up'
+    | '/writing'
+    | '/api/$'
+    | '/design/1'
+    | '/design/2'
+    | '/design/3'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/notes' | '/sign-in' | '/sign-up' | '/writing' | '/api/$'
+  to:
+    | '/'
+    | '/notes'
+    | '/sign-in'
+    | '/sign-up'
+    | '/writing'
+    | '/api/$'
+    | '/design/1'
+    | '/design/2'
+    | '/design/3'
   id:
     | '__root__'
     | '/'
@@ -85,6 +130,9 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/writing'
     | '/api/$'
+    | '/design/1'
+    | '/design/2'
+    | '/design/3'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -94,6 +142,9 @@ export interface RootRouteChildren {
   SignUpRoute: typeof SignUpRoute
   WritingRoute: typeof WritingRoute
   ApiSplatRoute: typeof ApiSplatRoute
+  Design1Route: typeof Design1Route
+  Design2Route: typeof Design2Route
+  Design3Route: typeof Design3Route
 }
 
 declare module '@tanstack/react-router' {
@@ -140,6 +191,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/design/1': {
+      id: '/design/1'
+      path: '/design/1'
+      fullPath: '/design/1'
+      preLoaderRoute: typeof Design1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design/2': {
+      id: '/design/2'
+      path: '/design/2'
+      fullPath: '/design/2'
+      preLoaderRoute: typeof Design2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design/3': {
+      id: '/design/3'
+      path: '/design/3'
+      fullPath: '/design/3'
+      preLoaderRoute: typeof Design3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -150,6 +222,9 @@ const rootRouteChildren: RootRouteChildren = {
   SignUpRoute: SignUpRoute,
   WritingRoute: WritingRoute,
   ApiSplatRoute: ApiSplatRoute,
+  Design1Route: Design1Route,
+  Design2Route: Design2Route,
+  Design3Route: Design3Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

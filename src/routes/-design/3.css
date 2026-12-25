@@ -1,0 +1,559 @@
+/* Direction 3: Bold expressive. Oversized display type on a cobalt field,
+   candy-colored tiles, a playful layout and motion. Scoped to .d3; fonts via @fontsource. */
+@import "@fontsource-variable/bricolage-grotesque";
+
+body:has(.d3) {
+	margin: 0;
+	background: #2334d8;
+}
+
+.d3 {
+	--field: #2334d8;
+	--ink: #10123a;
+	--paper: #fff8ec;
+	--lime: #d6ff4f;
+	--pink: #ffb8de;
+	--sky: #9fe3ff;
+	--cream: #fff1c9;
+	--display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+	--sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+	box-sizing: border-box;
+	min-height: 100vh;
+	overflow-x: clip;
+	background: var(--field);
+	color: #fff;
+	font-family: var(--sans);
+	font-size: 1.0625rem;
+	line-height: 1.55;
+	-webkit-font-smoothing: antialiased;
+}
+
+.d3 *,
+.d3 *::before,
+.d3 *::after {
+	box-sizing: inherit;
+}
+
+:where(.d3) a {
+	color: inherit;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.18em;
+}
+
+.d3 :focus-visible {
+	outline: 3px solid var(--lime);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+
+.d3-lime :focus-visible,
+.d3-pink :focus-visible,
+.d3-sky :focus-visible,
+.d3-cream :focus-visible,
+.d3-card :focus-visible,
+.d3-about :focus-visible {
+	outline-color: var(--ink);
+}
+
+.d3-label {
+	margin: 0;
+	padding: 0.75rem 1rem 0;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--lime);
+}
+
+.d3-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 1rem;
+}
+
+.d3-mark {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 50%;
+	background: var(--lime);
+	color: var(--ink);
+	font-family: var(--display);
+	font-weight: 800;
+}
+
+.d3-top nav {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.d3-nav-link,
+.d3-pill {
+	display: inline-block;
+	padding: 0.45rem 1rem;
+	border: 2px solid currentColor;
+	border-radius: 999px;
+	font-weight: 600;
+	text-decoration: none;
+	transition:
+		background 150ms ease,
+		color 150ms ease;
+}
+
+.d3-nav-link:hover {
+	background: #fff;
+	color: var(--field);
+}
+
+.d3-hero {
+	position: relative;
+	padding: 2rem 1rem 3rem;
+}
+
+.d3 h1 {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	font-family: var(--display);
+	font-size: clamp(4.5rem, 24vw, 17rem);
+	font-weight: 800;
+	line-height: 0.82;
+	letter-spacing: -0.05em;
+	text-transform: uppercase;
+}
+
+.d3 h1 span:last-child {
+	align-self: flex-end;
+	color: var(--lime);
+}
+
+.d3-sticker {
+	display: inline-block;
+	margin: 1.5rem 0 0;
+	padding: 0.9rem 1.1rem;
+	border-radius: 1rem;
+	background: var(--pink);
+	color: var(--ink);
+	font-family: var(--display);
+	font-size: 1.125rem;
+	font-weight: 700;
+	line-height: 1.15;
+	text-align: center;
+	transform: rotate(6deg);
+	animation: d3-wobble 5s ease-in-out infinite;
+}
+
+.d3-sticker small {
+	font-family: var(--sans);
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+
+@keyframes d3-wobble {
+	50% {
+		transform: rotate(-3deg) translateY(-4px);
+	}
+}
+
+.d3-big {
+	max-width: 40rem;
+	margin: 2.5rem 0 0;
+	font-family: var(--display);
+	font-size: clamp(1.5rem, 5vw, 2.5rem);
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+.d3-marquee {
+	overflow: hidden;
+	padding: 0.9rem 0;
+	background: var(--lime);
+	color: var(--ink);
+	transform: rotate(-2deg);
+	margin: 0 -1rem;
+}
+
+.d3-track {
+	display: flex;
+	width: max-content;
+	animation: d3-scroll 32s linear infinite;
+}
+
+.d3-word {
+	padding: 0 0.75rem;
+	font-family: var(--display);
+	font-size: 1.5rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.d3-star {
+	color: var(--field);
+}
+
+@keyframes d3-scroll {
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+.d3 h2 {
+	margin: 0 0 1.5rem;
+	font-family: var(--display);
+	font-size: clamp(2.5rem, 11vw, 6rem);
+	font-weight: 800;
+	line-height: 0.9;
+	letter-spacing: -0.04em;
+}
+
+.d3-about {
+	margin: 3rem 1rem 0;
+	padding: 2rem 1.25rem;
+	border-radius: 1.5rem;
+	background: var(--paper);
+	color: var(--ink);
+}
+
+.d3-about h2 {
+	color: var(--field);
+}
+
+.d3-about p {
+	max-width: 40rem;
+	margin: 0 0 1rem;
+	font-size: 1.1875rem;
+}
+
+.d3-about p:first-child {
+	font-family: var(--display);
+	font-size: 1.5rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.d3-projects {
+	padding: 4rem 1rem 2rem;
+}
+
+.d3-projects ul,
+.d3-contact ul,
+.d3-notes {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.d3-projects ul {
+	display: grid;
+	gap: 1.25rem;
+}
+
+.d3-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	padding: 1.5rem;
+	border-radius: 1.5rem;
+	color: var(--ink);
+	transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.d3-tile:nth-child(odd) {
+	transform: rotate(-1.2deg);
+}
+
+.d3-tile:nth-child(even) {
+	transform: rotate(1.2deg);
+}
+
+.d3-tile:hover,
+.d3-tile:focus-within {
+	transform: rotate(0) scale(1.02);
+}
+
+.d3-lime {
+	background: var(--lime);
+	color: var(--ink);
+}
+
+.d3-pink {
+	background: var(--pink);
+	color: var(--ink);
+}
+
+.d3-sky {
+	background: var(--sky);
+	color: var(--ink);
+}
+
+.d3-cream {
+	background: var(--cream);
+	color: var(--ink);
+}
+
+.d3 h3 {
+	margin: 0;
+	font-family: var(--display);
+	font-size: clamp(1.75rem, 7vw, 2.75rem);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	overflow-wrap: anywhere;
+}
+
+.d3-title-link {
+	text-decoration: none;
+}
+
+.d3-title-link:hover {
+	text-decoration: underline;
+}
+
+.d3 .d3-tile p {
+	margin: 0;
+}
+
+.d3-stack {
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.d3 .d3-pill {
+	align-self: flex-start;
+	margin-top: 0.5rem;
+	background: var(--ink);
+	border-color: var(--ink);
+	color: #fff;
+}
+
+.d3 .d3-pill:hover {
+	background: transparent;
+	color: var(--ink);
+}
+
+.d3-badge {
+	align-self: flex-start;
+	padding: 0.15rem 0.6rem;
+	border-radius: 999px;
+	background: var(--ink);
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.d3-contact {
+	padding: 3rem 1rem;
+}
+
+.d3-contact ul {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.d3-contact li {
+	font-family: var(--display);
+	font-size: clamp(2rem, 9vw, 4.5rem);
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+}
+
+.d3-contact a {
+	text-decoration: none;
+	transition: color 150ms ease;
+}
+
+.d3-contact a:hover {
+	color: var(--lime);
+}
+
+.d3-pending {
+	color: #c5ccff;
+}
+
+.d3-pending small {
+	font-family: var(--sans);
+	font-size: 1rem;
+	font-weight: 500;
+	letter-spacing: 0;
+}
+
+.d3-footer {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0 1rem;
+	padding: 1.5rem 0 2.5rem;
+	border-top: 2px solid rgb(255 255 255 / 0.35);
+	font-size: 0.875rem;
+}
+
+/* Other pages strip: previews only, nothing submits. */
+.d3-other {
+	padding: 3rem 1rem 4rem;
+	background: var(--ink);
+}
+
+.d3-other h2 {
+	font-size: clamp(2rem, 8vw, 3.5rem);
+	color: var(--pink);
+}
+
+.d3-other-grid {
+	display: grid;
+	gap: 1.25rem;
+	align-items: start;
+}
+
+.d3-card {
+	margin: 0;
+	padding: 1.5rem;
+	border-radius: 1.5rem;
+	background: var(--paper);
+	color: var(--ink);
+}
+
+.d3-card figcaption {
+	margin-bottom: 1rem;
+	font-family: var(--display);
+	font-size: 1.75rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+.d3-form {
+	display: grid;
+	gap: 1rem;
+}
+
+.d3 .d3-form p {
+	margin: 0;
+}
+
+.d3 label {
+	display: grid;
+	gap: 0.35rem;
+	font-weight: 600;
+}
+
+.d3 input,
+.d3 textarea {
+	width: 100%;
+	padding: 0.75rem 1rem;
+	border: 2px solid var(--ink);
+	border-radius: 0.9rem;
+	background: #fff;
+	color: var(--ink);
+	font: inherit;
+	font-weight: 400;
+}
+
+.d3 button {
+	justify-self: start;
+	padding: 0.7rem 1.5rem;
+	border: 0;
+	border-radius: 999px;
+	background: var(--field);
+	color: #fff;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+	transition: transform 150ms ease;
+}
+
+.d3 button:hover {
+	transform: translateY(-2px) rotate(-1deg);
+}
+
+.d3 .d3-small {
+	padding: 0.35rem 0.9rem;
+	background: var(--ink);
+	font-size: 0.875rem;
+}
+
+.d3-notes {
+	display: grid;
+	gap: 0.75rem;
+	margin-top: 1.5rem;
+}
+
+.d3-notes li {
+	padding: 1rem 1.25rem;
+	border-radius: 1rem;
+}
+
+.d3 .d3-notes p {
+	margin: 0;
+}
+
+.d3 .d3-notes .d3-note-date {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	margin-bottom: 0.35rem;
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+
+.d3 .d3-notes .d3-note-actions {
+	display: flex;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+
+@media (min-width: 48rem) {
+	.d3-label,
+	.d3-top,
+	.d3-hero,
+	.d3-projects,
+	.d3-contact,
+	.d3-other {
+		padding-inline: 2.5rem;
+	}
+	.d3-sticker {
+		position: absolute;
+		top: 2rem;
+		margin: 0;
+		right: 3rem;
+		padding: 1.25rem 1.5rem;
+		font-size: 1.5rem;
+	}
+	.d3-about {
+		display: grid;
+		grid-template-columns: 1fr 2fr;
+		gap: 2rem;
+		margin-inline: 2.5rem;
+		padding: 3rem;
+	}
+	.d3-projects ul {
+		grid-template-columns: 1fr 1fr;
+		gap: 2rem;
+	}
+	.d3-footer {
+		margin-inline: 2.5rem;
+	}
+	.d3-other-grid {
+		grid-template-columns: 1fr 1.3fr;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.d3 .d3-sticker,
+	.d3 .d3-track {
+		animation: none;
+	}
+	.d3-nav-link,
+	.d3 .d3-pill,
+	.d3 .d3-tile,
+	.d3-contact a,
+	.d3 button {
+		transition: none;
+	}
+}
