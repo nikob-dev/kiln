@@ -5,7 +5,11 @@
     "": {
       "name": "app",
       "dependencies": {
+        "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+        "@fontsource-variable/inter-tight": "^6.0.0",
+        "@fontsource-variable/newsreader": "^6.0.0",
         "@fontsource-variable/space-grotesk": "^5.3.1",
+        "@fontsource/ibm-plex-mono": "^6.0.0",
         "@fontsource/jetbrains-mono": "^5.3.1",
         "@sentry/tanstackstart-react": "^11.28.0",
         "@tanstack/react-router": "1.171.0",
@@ -164,7 +168,15 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
+    "@fontsource-variable/bricolage-grotesque": ["@fontsource-variable/bricolage-grotesque@6.0.0", "", {}, "sha512-9A6haun74vEn924iMR46VtYZMO1wtHG3RLl6UK4g1Wd+1PP2ZIYzDz8do2VvQ75+12tywg4o8qHcCMIh9G4NIg=="],
+
+    "@fontsource-variable/inter-tight": ["@fontsource-variable/inter-tight@6.0.0", "", {}, "sha512-wDp0SAEsQ9pP/907ABBf/jmRAsWj0mT5l+zUrLannFw5cG5aJYS4ElJRNwVb1UOM34yoCyc7rlrik9PH481rpw=="],
+
+    "@fontsource-variable/newsreader": ["@fontsource-variable/newsreader@6.0.0", "", {}, "sha512-53a46pzbL3PY1V5Rnt/XktWfhitOuTCPwz/4nK8LOdGt5F+D1ttG3a9mA77YkqdTWnjiG6sYWvDFhYzJQTkVYw=="],
+
     "@fontsource-variable/space-grotesk": ["@fontsource-variable/space-grotesk@5.3.1", "", {}, "sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg=="],
+
+    "@fontsource/ibm-plex-mono": ["@fontsource/ibm-plex-mono@6.0.0", "", {}, "sha512-tx9ksbWJzCJLroqro+mscU1O82pkhY1EnMmzToY6GPJ+wmVPYiQfgykYzzk/XX59PP0PexpbpDZANHbidMAsQw=="],
 
     "@fontsource/jetbrains-mono": ["@fontsource/jetbrains-mono@5.3.1", "", {}, "sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ=="],
 

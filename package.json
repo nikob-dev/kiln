@@ -11,7 +11,11 @@
 		"start": "bun .output/server/index.mjs"
 	},
 	"dependencies": {
+		"@fontsource-variable/bricolage-grotesque": "^6.0.0",
+		"@fontsource-variable/inter-tight": "^6.0.0",
+		"@fontsource-variable/newsreader": "^6.0.0",
 		"@fontsource-variable/space-grotesk": "^5.3.1",
+		"@fontsource/ibm-plex-mono": "^6.0.0",
 		"@fontsource/jetbrains-mono": "^5.3.1",
 		"@sentry/tanstackstart-react": "^11.28.0",
 		"@tanstack/react-router": "1.171.0",
